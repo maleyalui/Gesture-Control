@@ -1,0 +1,13 @@
+# Windows, Linux and Apple Silicon Macs (Python 3.11 or 3.12 recommended)
+mediapipe==1.2.3; sys_platform != "darwin" or platform_machine == "arm64"
+opencv-contrib-python==4.13.0.92; sys_platform != "darwin" or platform_machine == "arm64"
+numpy>=2.0; sys_platform != "darwin" or platform_machine == "arm64"
+
+# Intel Macs: newer MediaPipe wheels are not published (use Python 3.12 or older)
+mediapipe==0.10.21; sys_platform == "darwin" and platform_machine == "x86_64"
+opencv-contrib-python==4.11.0.86; sys_platform == "darwin" and platform_machine == "x86_64"
+numpy>=1.26,<2; sys_platform == "darwin" and platform_machine == "x86_64"
+
+# Windows audio
+pycaw==20251023; sys_platform == "win32"
+comtypes>=1.4; sys_platform == "win32"
