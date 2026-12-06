@@ -114,10 +114,10 @@ class GestureController:
                 "volume": round(self.current_volume),
                 "pinch": 0.0,
                 "message": (
-                    "Hold your pinky to activate"
+                    "Hold your pinky for"
 
                     if self.activation_started is not None
-                    else "Raise your pinky to activate"
+                    else "Raise your pinky"
                 )
             }
 
