@@ -16,12 +16,12 @@ class Config:
 
     # webcam
     camera_index: int = 0
-    frame_width: int = 960
-    frame_height: int = 540
+    frame_width: int = 640
+    frame_height: int = 480
 
     # Pinch sensitivity
-    pinch_min: float = 0.25
-    pinch_max: float = 1.60
+    pinch_min: float = 0.35
+    pinch_max: float = 1.90
 
     #Pinky activation
     pinky_fold_below: float = 0.98
@@ -34,12 +34,13 @@ class Config:
 
     #Volume behaviour
     step: int = 2
-    smoothing_seconds: float = 0.22
-    max_rate: float = 100.0
+    smoothing_seconds: float = 0.70
+    max_rate: float = 25.0
+
 
     # Camera processing
-    detection_confidence: float = 0.6
-    tracking_confidence: float = 0.6
+    detection_confidence: float = 0.55
+    tracking_confidence: float = 0.55
 
     # GUI
     app_title: str = "Gesture Control"
