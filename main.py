@@ -1,9 +1,9 @@
 import tkinter as tk
-
+import ctypes
 from gui import GestureVolumeGUI
 
 def main():
-
+        
     root = tk.Tk()
 
     app = GestureVolumeGUI(root)

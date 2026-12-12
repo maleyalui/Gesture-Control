@@ -78,9 +78,9 @@ class HandTracker:
            ),
            running_mode=vision.RunningMode.VIDEO,
            num_hands=1,
-           min_hand_detection_confidence=0.6,
-           min_hand_presence_confidence=0.6,
-           min_tracking_confidence=0.6
+           min_hand_detection_confidence=0.55,
+           min_hand_presence_confidence=0.55,
+           min_tracking_confidence=0.55
        )
 
        self.landmarker = (
@@ -97,6 +97,7 @@ class HandTracker:
         """Return MediaPipe hand detection results."""
 
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        rgb = np.ascontiguousarray(rgb)
 
         mp_image = mp.Image(
             image_format=mp.ImageFormat.SRGB,
