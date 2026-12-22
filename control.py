@@ -137,34 +137,38 @@ class PinchCalibrator:
     # Sound feedback
 
 class SoundFX:
-    "tiny blips, will be changed later"
+    "Soft, deep, bassy notification."
 
     RATE = 22050
     NOTES = {
-        "activate": [(660, 0.06), (880, 0.08)],
-        "deactivate": [(880, 0.06), (587, 0.08)],
-        "limit": [(1040, 0.04)],
-        "lost": [(330, 0.09), (247, 0.12)],
-        "restored": [(523, 0.07), (784, 0.09)],
-        "step": [(740, 0.05)],
-        "success": [(523, 0.07), (659, 0.07), (880, 0.12)],
-        "fail": [(300, 0.12), (220, 0.16)],
+        "activate": [(130.81, 0.12), (164.81, 0.16)],
+        "deactivate": [(164.81, 0.12), (110.00, 0.18)],
+
+        "limit": [(220, 0.10)],
+        "lost": [(110, 0.12), (82.41, 0.16)],
+        "restored": [(130.81, 0.12), (174.61, 0.16)],
+        "step": [(165, 0.10)],
+        "success": [(130.81, 0.10), (164.81, 0.10), (196, 0.16)],
+        "fail": [(110, 0.12), (82.41, 0.16)],
     }
 
-    def __init__(self, enabled=True, volume=0.22):
+    def __init__(self, enabled=True, volume=0.16):
         self.enabled = enabled
         self._last = {}
         self._files = {}
+        
         if winsound is None:
             return
 
         try:
             self._dir = tempfile.mkdtemp(prefix="gv_sfx")
             atexit.register(shutil.rmtree, self._dir, True)
+
             for name, notes in self.NOTES.items():
                 path = os.path.join(self._dir, f"{name}.wav")
                 self._write(path, notes, volume)
                 self._files[name] = path
+
         except Exception as exc:
             print("Sound setup failed:", exc)
             self._files = {}
@@ -172,20 +176,33 @@ class SoundFX:
     def _write(self, path, notes, vol):
         rate = self.RATE
         frames = bytearray()
+
         for freq, dur in notes:
             n = int(rate * dur)
+
             for i in range(n):
                 t = i / rate
-                attack = min(1.0, i / (0.006 * rate))
-                release = (1 - i / n) ** 1.5
-                s = (
-                    math.sin(2 * math.pi * freq * t) * 0.85
-                    + math.sin(4 * math.pi * freq * t) * 0.15
-                ) * attack * release * vol
 
-                frames += struct.pack("<h", int(s * 32767))
-                frames += b"\x00\x00" * int(rate * 0.012)         
-            with wave.open(path, "wb") as  w:
+                attack = min(1.0, t / 0.025)
+                release = max(0.0, 1.0 - t /dur) ** 2
+
+                envelope = attack * release
+
+                fundamental = math.sin(2 * math.pi * freq * t)
+                harmonic = math.sin(2 * math.pi * freq * 2 * t)
+
+                sample = (
+                    fundamental * 0.85 +
+                    harmonic * 0.15
+                ) * envelope * vol
+
+                sample = max(-1.0, min(1.0, sample))
+
+                frames += struct.pack("<h", int(sample * 32767))
+
+            frames += b"\x00\x00" * int(rate * 0.008)
+                     
+        with wave.open(path, "wb") as  w:
                 w.setnchannels(1)
                 w.setsampwidth(2)
                 w.setframerate(rate)
