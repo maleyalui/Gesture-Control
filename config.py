@@ -19,10 +19,15 @@ def _user_data_dir() -> Path:
         or os.environ.get("XDG_CONFIG_HOME")
         or (Path.home() / ".config")
     )
-    return Path(base) / "GestureVolume"
+    return Path(base) / "Wavvy"
+
+APP_NAME = "Wavvy"
+APP_VERSION = "0.0.2"
+UPDATE_URL = ""
 
 USER_DIR = _user_data_dir()
 CALIBRATION_PATH = USER_DIR / "calibration.json"
+SETTINGS_PATH = USER_DIR / "settings.json"
 
 @dataclass
 class Config:
@@ -50,6 +55,13 @@ class Config:
     # Index finger safety check
     index_open_above: float = 1.00
 
+    #Music gestures
+    finger_extended_above: float = 1.35
+    finger_folded_below: float = 1.11
+    media_hold_seconds: float = 0.8
+    media_swipe_distance: float = 0.20
+    media_swipe_window: float = 0.6
+    media_cooldown: float = 1.5
     # Volume behaviour
     step: int = 2   # deadzone: smallest volume change applied(%)
     takeover_tolerance: float = 6.0
@@ -65,6 +77,6 @@ class Config:
     tracking_confidence: float = 0.55
 
     # GUI
-    app_title: str = "Gesture Control"
+    app_title: str = "Wavvy"
     window_width: int = 1100
     window_height: int = 850 
