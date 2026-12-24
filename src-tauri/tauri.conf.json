@@ -1,0 +1,81 @@
+{
+    "$schema": "https://schema.tauri.app/config/2",
+    "productName": "Wavvy",
+    "version": "0.1.0",
+    "identifier": "com.rnaleya.wavvy",
+    "build" : {
+        "beforeDevCommand": "npm run dev",
+        "devUrl": "http://localhost:1420",
+        "beforeBuildCommand": "npm run build",
+        "frontendDist": "../dist"
+    },
+    "app": {
+        "windows": [
+            {
+                "url": "index.html",
+                "decorations": false,
+                "transparent": true,
+                "alwaysOnTop": true,
+                "skipTaskbar": true,
+                "resizable": false,
+                "shadow": false,
+                "visible": false,
+                "additionalBrowserArgs": "--disable-features=msWebOOUI,msSmartScreenProtection --disable-background-timer-throttling --disable-renderer-backgrounding --autoplay-policy=no-user-gesture-required",
+                "label": "menubar",
+                "title": "Wavvy bar",
+                "width": 1280,
+                "height": 32,
+                "focus": false
+            },
+            {
+                "url": "index.html",
+                "decorations": false,
+                "transparent": true,
+                "alwaysOnTop": true,
+                "skipTaskbar": true,
+                "resizable": false,
+                "shadow": false,
+                "visible": false,
+                "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disable-background-timer-throttling --disable-renderer-backgrounding --autoplay-policy=no-user-gesture-required",
+                "label": "menubar",
+                "title": "Wavvy bar",
+                "width": 1280,
+                "height": 32,
+                "focus": false
+            },
+            {
+                "url": "index.html",
+                "decorations": false,
+                "transparent": true,
+                "alwaysOnTop": true,
+                "skipTaskbar": true,
+                "resizable": false,
+                "shadow": false,
+                "visible": false,
+                "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disable-background-timer-throttling --disable-renderer-backgrounding -- autoplay-policy-user-gesture-required",
+                "label": "notch",
+                "title": "Wavvy",
+                "width": 260,
+                "height": 44
+            }
+        ],
+        "security": {
+            "csp":"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost; media-src 'self' mediastream:"
+        }
+    },
+    "bundle": {
+        "active": true,
+        "targets": [
+            "nsis"
+        ],
+        "icon": [
+            "icons/icon.ico",
+            "icons.icon.png"
+        ],
+        "windows": {
+            "nsis": {
+                "installMode": "currentUser"
+            }
+        }
+    }
+}

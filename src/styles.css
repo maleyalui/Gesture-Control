@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+html, body, #root { margin: 0; background: transparent; overflow: hidden; user-select: none; }
+body { font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; }
+
+.glass { background: rgb(246 249 253 /0.94); color: #0b1b2e; border: 1px solid rgb(255 255 255 / 0.8); }
+.tile { background: #fff; border-radius: 18px; }
+
+@media (prefers-color-scheme: dark) {
+    .glass { background: rgb(22 27 36 / 0.95); color: #eef3fa; border-color: rgb(255 255 255 / 0.1); }
+    .tile { background: #2a3140; }
+}
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}
+
+/* The menu bar sits on real windows acrylic, so it stays see-through. */
+header.glass { background: rgb(246 249 253 / 0.6); }
+@media (prefers-color-scheme: dark) { header.glass { background: rgb(22 27 36 / 0.65); } }
