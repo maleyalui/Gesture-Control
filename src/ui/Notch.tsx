@@ -1,26 +1,36 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useWavvy } from "../useWavvy";
 import { call, on } from "../native";
 import { useClock } from "./useClock";
+import { useFit } from "./useFit";
+import { Equalizer } from "./Equaliser";
+import { useReminders } from "../useReminders";
+import { play } from "../sound";
 
 export function Notch() {
     const w = useWavvy();
     const [open, setOpen] = useState(false);
     const now = useClock();
     const root = useRef<HTMLDivElement>(null);
-    const cameraOn = w.camera !== "off";
-    const wide = w.active || w.music || w.camera === "reconnecting";
+    const [note, setNote] = useState("");
+    const { dock, widgets, switcher, hideTaskbar, reminders } = w.settings;
 
-    useEffect(() => on("toggle-panel", () => setOpen((o) => !o)), []);
-
-    // The window is only as big as what is drawn, so it never blocks clicks elsewhere.
-    useLayoutEffect(() => {
-        const el = root.current!;
-        const fit = () => void call("fit_notch", { width: el.offsetWidth, height:el.offsetHeight });
-        const observer = new ResizeObserver(fit);
-        observer.observe(el);
-        return () => observer.disconnect();
+    const notify = useCallback((text: string) => {
+        setNote(text);
+        play("success");
+        setTimeout(() => setNote(""), 12000);
     }, []);
+    useReminders(reminders, notify);
+
+    useEffect(() => {
+        void call("apply_layout", { dock, widgets, switcher, hideTaskbar });
+    }, [dock, widgets, switcher, hideTaskbar]);
+    const { update } = w;
+    useEffect(() => on("taskbar-restored", () => update({ hideTaskbar: false })), [update]);
+    const cameraOn = w.camera == "off";
+    const wide = w.active || w.music || note !== "" || w.camera === "reconnecting";
+    
+    useEffect(() => on("toggle-panel", () => setOpen((o) => !o)), []);
 
     return (
         <div ref={root} className="inline-flex w-max flex-col items-center gap-2 pb-1">
@@ -38,18 +48,22 @@ export function Notch() {
                 ) : (
                     <span className="truncate">{cameraOn ? w.status : now.time}</span>
                 )}
+                <Equalizer />
                 <span className="shrink-0 text-emarals-300">{w.volume}%</span>
             </button>
 
             {open && (
-                <section className="glass flex w-[340px] flex-col gap-2.5 rounded-[28px] p-3.5 teext-[13px]">
+                <section className="glass flex w-[340px] flex-col gap-2.5 rounded-[28px] p-3.5 text-[13px] [&>*]:shrink-0"
+                    style={{ maxHeight: window.screen.availHeight - 90 }}>
                     <div className="grid grid-cols-2 gap-2.5">
-                        <Toggle on={cameraOn} onClick={() => (cameraOn ? w.stop() : void.start())}>
+                        <Toggle on={cameraOn} onClick={() => (cameraOn ? w.stop() : void w.start())}>
                             Camera {cameraOn ? "on" : "off"}
                         </Toggle>
+
                         <Toggle on={w.settings.musicGestures} onClick={() => w.update({ musicGestures: !w.settings.musicGestures })}>
                             Music gestures
                         </Toggle>
+
                     </div>
 
                     <div className="tile p-3.5">
@@ -87,6 +101,17 @@ export function Notch() {
                         </label>
                     </div>
 
+                    <fieldset className="tile m-0 grid grid-cols-2 gap-x-3 border-0 p-3.5">
+                        <legend className="sr-only">Show and remind</legend>
+                        <Check label="Dock" checked={dock} onChange={(v) => update({ dock: v })} />
+                        <Check label="Widgets" checked={widgets} onChange={(v) => update({ widgets: v })} />
+                        <Check label="Window list" checked={switcher} onChange={(v) => update({ switcher: v })} />
+                        <Check label="Hide Taskbar" checked={hideTaskbar} onChange={(v) => update({ hideTaskbar: v })} />
+                        <Check label="Eye breaks" checked={reminders.eyes} onChange={(v) => update({ reminders: { ...reminders, eyes: v} })} />
+                        <Check label="Stretch" checked={reminders.stretch} onChange={(v) => update({ reminders: { ...reminders, stretch: v} })} />
+                        <Check label="Drink water" checked={reminders.water} onChange={(v) => update({ reminders: { ...reminders, water: v} })} />
+                    </fieldset>
+
                     <p className="m-0 px-1.5 text-[12px] leading-relaxed">
                         Raise pinky, then pinch: volume<br />
                         Two fingers, music mode on or off<br />
@@ -115,5 +140,14 @@ function Media({ action, label, children }: { action: string; label: string; chi
         <button aria-label={label} className="h-11 flex-1 rounded-xl" onClick={() => void call("media_key", { action })}>
             {children}
         </button>
+    );
+}
+
+function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+    return (
+        <label className="flex h-9 items-center gap-2">
+            <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4 accent-[#0a66d6]" />
+            {label}
+        </label>
     );
 }

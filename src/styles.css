@@ -1,19 +1,22 @@
 @import "tailwindcss";
 
 html, body, #root { margin: 0; background: transparent; overflow: hidden; user-select: none; }
-body { font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; }
+body { font-family: -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; color-scheme: dark; }
 
-.glass { background: rgb(246 249 253 /0.94); color: #0b1b2e; border: 1px solid rgb(255 255 255 / 0.8); }
-.tile { background: #fff; border-radius: 18px; }
+.glass {
+    background: rgb(30 30 32 / 0.65);
+    color: #f5f5f7;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    backdrop-filter: blur(30px) saturate(180%);
+ }
+.tile { background: rgb(255 255 255 / 0.1); color: #f5f5f7; border-radius: 14px; }
+
+.spring { transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), left 0.18s ease-out, right 0.18s ease-out; }
 
 @media (prefers-color-scheme: dark) {
-    .glass { background: rgb(22 27 36 / 0.95); color: #eef3fa; border-color: rgb(255 255 255 / 0.1); }
-    .tile { background: #2a3140; }
-}
-@media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
+    * { transform: none !important; }
 }
 
-/* The menu bar sits on real windows acrylic, so it stays see-through. */
-header.glass { background: rgb(246 249 253 / 0.6); }
-@media (prefers-color-scheme: dark) { header.glass { background: rgb(22 27 36 / 0.65); } }
+.bounce { animation: bounce 0.5s ease-in-out 3; }
+@keyframes bounce { 50% { transform: translateY(-16px); } }
+@media (prefers-reduced-motion: reduce) { .bounce {animation: none; } }
